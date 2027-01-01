@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" id="themeColor" content="#eef3f2" />
+<script>
+/* 深色模式：先決定主題再畫面，避免閃白。已儲存的選擇優先，否則跟隨系統。 */
+(function(){
+  var theme = "light";
+  try{
+    var saved = localStorage.getItem("songshan-theme");
+    if(saved === "dark" || saved === "light"){ theme = saved; }
+    else if(window.matchMedia("(prefers-color-scheme: dark)").matches){ theme = "dark"; }
+  }catch(e){}
+  document.documentElement.setAttribute("data-theme", theme);
+  var meta = document.getElementById("themeColor");
+  if(meta){ meta.setAttribute("content", theme === "dark" ? "#0b1d1e" : "#eef3f2"); }
+})();
+</script>
 <link rel="icon" href="data:," />
 <title>松山美食散步地圖｜五大區域 25 家在地名店</title>
 <meta name="description" content="從饒河街夜市、松山車站、民生社區、南京東路到敦化北路，五大區域 25 家松山區在地名店的散步美食地圖。" />
@@ -12,6 +27,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
 <style>
   :root{
+    color-scheme:light;
     --ink:#12312f; --deep:#0e3a3a; --teal:#14665f; --teal-2:#1b7f74;
     --gold:#e9b44c; --gold-dark:#a96f0e; --bg:#eef3f2; --card:#ffffff;
     --muted:#5a6f6c; --line:#d5e0dd; --soft:#e2ecea;
@@ -39,6 +55,11 @@
   .nav nav a:hover{background:var(--soft)}
   .fav-chip{background:var(--deep);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;white-space:nowrap}
   .fav-chip b{color:var(--gold)}
+  .theme-toggle{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;
+    font-size:13px;font-weight:800;white-space:nowrap;line-height:1.4}
+  .theme-toggle:hover{border-color:var(--teal)}
+  .theme-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   /* ---------- hero ---------- */
   .hero{position:relative;background:linear-gradient(180deg,#0a2e30 0%,#0e3a3a 55%,#12504b 100%);color:#fff;overflow:hidden}
@@ -293,6 +314,76 @@
     html{scroll-behavior:auto} .toast{transition:none}
     .pin{transition:none} .pin.active::after{animation:none;opacity:.75;transform:scale(1)}
   }
+
+  /* ---------- dark mode ---------- */
+  body,.nav,.metric,.panel,.map-card,.focus-card,.shop,.box,.route,.pill,.tool,.search,
+  .legend>span,.must,.desc,.stamp,.map-badge,.theme-toggle,.fav-chip,.about,.toast{
+    transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#e6efec; --teal:#5fc4b5; --teal-2:#7fd1c2;
+    --gold-dark:#e9b44c; --bg:#0b1d1e; --card:#12292b;
+    --muted:#a7bcb6; --line:#27484a; --soft:#1a3638;
+    --z1:#e0655a; --z2:#2ea89a; --z3:#7fb35a; --z4:#5b93c4; --z5:#a87bb8;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  html[data-theme="dark"] .nav{background:rgba(11,29,30,.94)}
+  html[data-theme="dark"] .brand,
+  html[data-theme="dark"] .intro h2,
+  html[data-theme="dark"] .step-label,
+  html[data-theme="dark"] .map-card h2,
+  html[data-theme="dark"] .focus-card h3,
+  html[data-theme="dark"] .cards-head h2,
+  html[data-theme="dark"] .shop h3,
+  html[data-theme="dark"] .box h2,
+  html[data-theme="dark"] .route h3,
+  html[data-theme="dark"] .empty strong{color:#eaf4f0}
+  html[data-theme="dark"] .hero{background:linear-gradient(180deg,#06191b 0%,#0a2a2c 55%,#0e3d38 100%)}
+  html[data-theme="dark"] .stamp{background:#2a2110}
+  html[data-theme="dark"] .fav-chip{background:#1a3638;border:1px solid var(--line)}
+  html[data-theme="dark"] .pill{background:#163234}
+  html[data-theme="dark"] .pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#3a2703}
+  html[data-theme="dark"] .search{background:#0f2426}
+  html[data-theme="dark"] .search::placeholder{color:#7e9690}
+  html[data-theme="dark"] .tool{background:#163234;color:var(--ink)}
+  html[data-theme="dark"] .tool.primary{background:#14665f;border-color:#1b7f74;color:#fff}
+  html[data-theme="dark"] .tool.primary:hover{background:#1b7f74}
+  html[data-theme="dark"] .tool[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#3a2703}
+  html[data-theme="dark"] .map-badge{background:#2a2110;color:var(--gold);border-color:#8a6414}
+  html[data-theme="dark"] .schematic{
+    border-color:#33504a;
+    background:
+      radial-gradient(circle,rgba(233,180,76,.14) 1.1px,transparent 1.2px) 0 0/22px 22px,
+      linear-gradient(180deg,#1c2b26 0%,#182620 55%,#14211c 100%);
+    box-shadow:inset 0 0 0 5px rgba(255,253,243,.05),inset 0 14px 34px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .schematic>svg{filter:brightness(.8) saturate(.85)}
+  html[data-theme="dark"] .map-tag.landmark{background:rgba(18,41,43,.94);color:#eaf4f0;border-color:#33504a}
+  html[data-theme="dark"] .map-tag.bridge{background:#2a2110;color:#f0a196;border-color:#6e4638}
+  html[data-theme="dark"] .compass{background:rgba(18,41,43,.94);border-color:#33504a}
+  html[data-theme="dark"] .scalebar{background:rgba(18,41,43,.9);border-color:#33504a;color:#d8c690}
+  html[data-theme="dark"] .pin{border-color:#dfeeea}
+  html[data-theme="dark"] .pin::before{background:#1a3638;border:1px solid var(--line)}
+  html[data-theme="dark"] .legend>span{background:#1a2f2c;border-color:#33504a}
+  html[data-theme="dark"] .legend .dot{border-color:#12292b}
+  html[data-theme="dark"] .tag{color:#cfe8e0}
+  html[data-theme="dark"] .tag.zone{color:#fff}
+  html[data-theme="dark"] .desc{background:#0f2426}
+  html[data-theme="dark"] .shop .desc{background:none;color:#c9d8d3}
+  html[data-theme="dark"] .must{background:#2a2110;color:#f2c56a;border-color:#8a6414}
+  html[data-theme="dark"] .shop-photo,
+  html[data-theme="dark"] .focus-photo{background:linear-gradient(135deg,var(--soft),#27484a)}
+  html[data-theme="dark"] .cards-head{border-top-color:#33504a}
+  html[data-theme="dark"] .route{background:#0f2426}
+  html[data-theme="dark"] .about{background:#0e3233;border:1px solid var(--line)}
+  html[data-theme="dark"] .toast{background:var(--gold);color:#3a2703}
+  @media (max-width:640px){
+    .theme-toggle{padding:7px 10px}
+    .theme-toggle .theme-label{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    body,.nav,.metric,.panel,.map-card,.focus-card,.shop,.box,.route,.pill,.tool,.search,
+    .legend>span,.must,.desc,.stamp,.map-badge,.theme-toggle,.fav-chip,.about,.toast{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -305,6 +396,9 @@
       <a href="#map">美食地圖</a>
       <a href="#about">關於松山</a>
       <span class="fav-chip" aria-live="polite">已收藏 <b id="navFav">0</b> 家</span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="切換深色模式">
+        <span id="themeIcon" aria-hidden="true">🌙</span><span class="theme-label" id="themeLabel">深色</span>
+      </button>
     </nav>
   </div>
 </header>
@@ -661,6 +755,43 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* ---------- 深色模式切換 ---------- */
+(function(){
+  var btn = document.getElementById("themeToggle");
+  var icon = document.getElementById("themeIcon");
+  var label = document.getElementById("themeLabel");
+  var meta = document.getElementById("themeColor");
+  function current(){ return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+  function apply(theme, save){
+    document.documentElement.setAttribute("data-theme", theme);
+    if(meta){ meta.setAttribute("content", theme === "dark" ? "#0b1d1e" : "#eef3f2"); }
+    if(btn){
+      btn.setAttribute("aria-pressed", String(theme === "dark"));
+      btn.setAttribute("aria-label", theme === "dark" ? "切換淺色模式" : "切換深色模式");
+    }
+    if(icon){ icon.textContent = theme === "dark" ? "☀️" : "🌙"; }
+    if(label){ label.textContent = theme === "dark" ? "淺色" : "深色"; }
+    if(save){ try{ localStorage.setItem("songshan-theme", theme); }catch(e){} }
+  }
+  apply(current(), false);
+  if(btn){
+    btn.addEventListener("click", function(){
+      apply(current() === "dark" ? "light" : "dark", true);
+    });
+  }
+  /* 還沒手動選過時，跟著系統切換 */
+  try{
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onChange = function(e){
+      var saved = null;
+      try{ saved = localStorage.getItem("songshan-theme"); }catch(err){}
+      if(saved !== "dark" && saved !== "light"){ apply(e.matches ? "dark" : "light", false); }
+    };
+    if(mq.addEventListener){ mq.addEventListener("change", onChange); }
+    else if(mq.addListener){ mq.addListener(onChange); }
+  }catch(e){}
+})();
+
 var ZONES = [
   { id:1, name:"饒河街夜市＆慈祐宮", short:"饒河夜市", color:"#c0392b" },
   { id:2, name:"松山車站＆八德路四段", short:"車站・八德路", color:"#14665f" },
