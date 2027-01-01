@@ -1325,6 +1325,19 @@ function buildPhotoSources(){
       + esc(ph.title || ph.alt)+'（'+esc(ph.credit)+'）</a></li>';
   }).join("");
 }
+/* ---------- 重新整理回到最上面 ---------- */
+(function(){
+  if("scrollRestoration" in history) history.scrollRestoration = "manual";
+  var nav = window.performance && performance.getEntriesByType
+    ? performance.getEntriesByType("navigation")[0] : null;
+  if(nav && nav.type === "reload"){
+    if(location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo({top:0, left:0, behavior:"instant"});
+    window.addEventListener("load", function(){
+      window.scrollTo({top:0, left:0, behavior:"instant"});
+    });
+  }
+})();
 /* ---------- 回到最上面 ---------- */
 (function(){
   var btn = document.getElementById("toTop");
@@ -1335,6 +1348,7 @@ function buildPhotoSources(){
   window.addEventListener("scroll", onScroll, {passive:true});
   onScroll();
   btn.addEventListener("click", function(){
+    if(location.hash) history.replaceState(null, "", location.pathname + location.search);
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
   });
